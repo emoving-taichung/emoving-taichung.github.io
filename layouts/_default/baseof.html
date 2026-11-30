@@ -110,7 +110,7 @@
     {{ end }}
 
     <!-- ========================================== -->
-    <!-- 2. 頂部列 Header (文字 #1C1C1C，中央置中 + 右側原位保留) -->
+    <!-- 2. 頂部列 Header (文字 #1C1C1C，中央置中 5 個項目 + 右側對調) -->
     <!-- ========================================== -->
     {{ if .IsHome }}
         <!-- 首頁【手機與平板版】頂部列：Logo 置左，漢堡按鈕固定置右 -->
@@ -142,8 +142,8 @@
                 </span>
             </a>
 
-            <!-- 中央區塊：置中指定 4 個項目 -->
-            <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-regular font-normal tracking-normal absolute left-1/2 -translate-x-1/2">
+            <!-- 中央區塊：置中指定 5 個項目（主打優惠、車款介紹、智慧客服、服務據點、預約試乘） -->
+            <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-regular font-normal tracking-normal absolute left-1/2 -translate-x-1/2">
                 <a href='{{ "promotions/" | relURL }}' class="hover:opacity-70 transition-opacity whitespace-nowrap">🎉 主打優惠</a>
 
                 <!-- 電腦版下拉選單：車款介紹 (箭頭維持 #2A6ADB) -->
@@ -163,13 +163,15 @@
 
                 <a href='{{ "customer-service/" | relURL }}' class="hover:opacity-70 transition-opacity whitespace-nowrap">💁‍♀️ 智慧客服</a>
                 <a href='{{ "store/" | relURL }}' class="hover:opacity-70 transition-opacity whitespace-nowrap">🏠 服務據點</a>
+                <a href='{{ "booking/" | relURL }}' class="hover:opacity-70 transition-opacity whitespace-nowrap">🛵 預約試乘</a>
             </nav>
 
-            <!-- 右側區塊：原位保留 (更多資訊箭頭設為 #1C1C1C) -->
+            <!-- 右側區塊：最新消息、補助查詢、聯絡我們、更多資訊（已將聯絡我們與更多資訊對調） -->
             <div class="flex items-center gap-6">
-                <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-regular font-normal tracking-normal">
+                <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-regular font-normal tracking-normal">
                     <a href='{{ "news/" | relURL }}' class="hover:opacity-70 transition-opacity whitespace-nowrap">最新消息</a>
                     <a href='{{ "subsidies/" | relURL }}' class="hover:opacity-70 transition-opacity whitespace-nowrap">補助查詢</a>
+                    <a href='{{ site.Home.RelPermalink }}#contact' class="hover:opacity-70 transition-opacity whitespace-nowrap">聯絡我們</a>
 
                     <!-- 電腦版下拉選單：更多資訊 (箭頭顏色 #1C1C1C) -->
                     <div class="relative group">
@@ -183,8 +185,6 @@
                             <a href='{{ "sitemap/" | relURL }}' class="px-4 py-2 hover:bg-gray-100 transition-colors">網站地圖</a>
                         </div>
                     </div>
-
-                    <a href='{{ site.Home.RelPermalink }}#contact' class="hover:opacity-70 transition-opacity whitespace-nowrap">聯絡我們</a>
                 </nav>
 
                 <!-- 【手機與平板版漢堡按鈕】 -->
