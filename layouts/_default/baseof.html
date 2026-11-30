@@ -34,11 +34,11 @@
     
 <!-- Favicon & Styles -->
 <!-- 1. 現代瀏覽器優先讀取 WebP -->
-<link rel="icon" type="image/webp" href="{{ "images/favicon.webp" | relURL }}">
+<link rel="icon" type="image/webp" href='{{ "images/favicon.webp" | relURL }}'>
 
 <!-- 2. Google 爬蟲與舊版瀏覽器備援 (ico / png) -->
-<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
-<link rel="apple-touch-icon" href="{{ "images/favicon.png" | relURL }}">
+<link rel="icon" href='{{ "favicon.ico" | relURL }}' sizes="any">
+<link rel="apple-touch-icon" href='{{ "images/favicon.png" | relURL }}'>
 
 <!-- 字型與 Tailwind CSS -->
 <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
 {{ partial "seo-schema.html" . }}
 
     <!-- ========================================== -->
-    <!-- 1. 【電腦版】左側固定導覽欄（限定首頁維護原樣，已移除首頁按鈕） -->
+    <!-- 1. 【電腦版】左側固定導覽欄（限定首頁維持原樣，已移除首頁按鈕） -->
     <!-- ========================================== -->
     {{ if .IsHome }}
     <aside class="hidden lg:flex fixed left-0 top-0 h-screen w-[260px] bg-gradient-to-b from-brandBlue to-brandDarkBlue text-white flex-col justify-between items-end p-8 z-40 border-r border-white/10">

@@ -1,4 +1,4 @@
-baseURL = 'https://emoving-taichung.github.io/website/'
+baseURL = 'https://emoving-taichung.github.io/'
 locale = "zh-TW"
 title = 'eMOVING 電動機車｜台中精輪'
 
@@ -15,46 +15,37 @@ title = 'eMOVING 電動機車｜台中精輪'
 
 # --- 導覽列選單（使用根目錄相對路徑即可） ---
 [[menu.main]]
-  name = "首頁"
-  url = "/"
-  weight = 1
-
-[[menu.main]]
   name = "主打優惠"
   url = "/promotions/"
-  weight = 2
-
-[[menu.main]]
-  name = "最新消息"
-  url = "/news/"
-  weight = 3
+  weight = 1
 
 [[menu.main]]
   name = "車款介紹"
   url = "/models/"
+  weight = 2
+
+[[menu.main]]
+  name = "智慧客服"
+  url = "/customer-service/"
+  weight = 3
+
+[[menu.main]]
+  name = "服務據點"
+  url = "/store/"
   weight = 4
 
 [[menu.main]]
-  name = "補助查詢"
-  url = "/subsidy/"
+  name = "最新消息"
+  url = "/news/"
   weight = 5
 
 [[menu.main]]
-  name = "門市據點"
-  url = "/store/"
+  name = "補助查詢"
+  url = "/subsidies/"
   weight = 6
 
 [[menu.main]]
-  name = "維修據點"
-  url = "/maintenance/"
-  weight = 7
-
-[[menu.main]]
   name = "預約試乘"
-  url = "/book-a-ride/"
-  weight = 8
-
-[markup]
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
+  url = "/booking/"
+  weight = 7
+```[cite: 10, 11]
