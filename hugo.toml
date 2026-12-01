@@ -1,6 +1,6 @@
 baseURL = 'https://emoving-taichung.github.io/'
 locale = "zh-TW"
-title = 'eMOVING 電動機車｜台中精輪'
+title = 'eMOVING｜台中'
 
 [params]
   primaryColor = "#1155CC"

@@ -30,7 +30,7 @@
     })(window,document,'script','dataLayer','GTM-KD5NXGRG');</script>
     <!-- End Google Tag Manager -->
 
-    <title>{{ if .Title }}{{ .Title }} - {{ end }}eMOVING電動機車｜台中精輪</title>
+    <title>{{ if and .Title (not .IsHome) }}{{ .Title }} - {{ end }}{{ site.Title }}</title>
     
 <!-- Favicon & Styles -->
 <!-- 1. 現代瀏覽器優先讀取 WebP -->
@@ -290,3 +290,4 @@
     </script>
 </body>
 </html>
+```[cite: 16]
