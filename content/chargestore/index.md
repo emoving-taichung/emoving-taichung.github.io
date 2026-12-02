@@ -1,6 +1,6 @@
 ---
-title: "微型電動二輪 門市據點"
-subtitle: "提供免駕照微型電動車賞車、試乘與領牌諮詢服務"
+title: "充電車款-銷售據點"
+subtitle: "臺中市提供 eMOVING 提供充電車款賞車、試乘等服務"
 url: "charge-store/"
 layout: "charge-store"
 ---

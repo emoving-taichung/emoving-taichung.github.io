@@ -184,6 +184,15 @@
   repair_models: ["微電/EM50/80", "ez1"]
   store_type: ["charge-store", "pbgn-store"]
 
+- title: "豐神專賣店"
+  district: "豐原區"
+  address: "臺中市神岡區五權路94號"
+  phone: "04-2526-4260"
+  hours: "周一至周日 10:00 ~ 21:00"
+  sales_models: ["微電", "ez1", "勁炫125", "EZR"]
+  repair_models: ["微電/EM50/80", "ez1", "勁炫125", "EZR"]
+  store_type: ["charge-store", "pbgn-store"]
+
 # ==========================================
 # 霧峰區據點
 # ==========================================

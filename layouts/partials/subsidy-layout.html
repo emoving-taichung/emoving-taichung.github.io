@@ -28,7 +28,7 @@
       <h1 class="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">各縣市環保局</h1>
     </div>
 
-    {{ $subsidies := where .Site.RegularPages "Section" "subsidies" }}
+    {{ $subsidies := where site.RegularPages "Section" "subsidies" }}
     {{ $regionsOrder := slice "中部" "北部" "南部" "東部" "外島" }}
 
     <div class="flex flex-col divide-y divide-gray-100">
@@ -139,25 +139,29 @@
 <!-- ================= 燈箱結構與 JavaScript 控制 ================= -->
 {{ $modalData := dict 
   "modal-carbon" (dict "title" "減碳獎勵 $2000" 
-  "desc" `舊車條件：車齡10年以上<br>補助對象：新車主<br>114年內報廢是否可申請：O<br><br>補助資格：<br>1.限購買電動機車<br>2.報廢及回收於113-114年<br>3.報廢一年內購買；買新車後半年內報廢` 
+  "desc" `舊車條件：車齡10年以上<br>補助對象：新車主<br>114年內報廢是否可申請：O<br><br>補助資格：<br>1. 每人不限定申請次數，惟每台車僅限申請1次。<br>2. 限購買電動機車<br>3. 自以下情形完成之日起二年內向本署媒合平台提出申請，逾期不予受理：<br>‧ 舊車報廢一年內購買新車<br>‧ 買新車後半年內報廢及回收舊車` 
   "url" "https://mobile.moenv.gov.tw/EPAMobileETP/Home/QnA")
   "modal-air" (dict "title" "空汙補助 $1000起" 
-  "desc" `舊車條件：車齡10年以上<br>補助對象：新車主<br>114年內報廢是否可申請：O<br><br>補助資格：<br>1.限購買電動機車<br>2.報廢及回收於113-114年<br>3.報廢一年內購買；買新車後半年內報廢<br>4.僅能賣給同空品區的買家或環保署` 
+  "desc" `舊車條件：車齡10年以上<br>補助對象：新車主<br>114年內報廢是否可申請：O<br><br>補助條件：<br>1. 每人不限定申請次數，惟每台車僅限申請1次。<br>2. 限購買電動機車<br>3. 僅能賣給同空品區的買家或環保署<br>4. 自以下情形完成之日起二年內向本署媒合平台提出申請，逾期不予受理：<br>‧ 舊車報廢一年內購買新車<br>‧ 買新車後半年內報廢及回收舊車` 
   "url" "https://mobile.moenv.gov.tw/EPAMobileETP/Home/QnA")
   "modal-recycle" (dict "title" "回收獎勵金 $300" 
   "desc" `舊車條件：車齡7年以上<br>補助對象：舊車主<br>114年內報廢是否可申請：X<br><br>補助資格：<br>1.車輛已完成回收及報廢，機車車齡達7年以上（含）。<br>2.所有人為政府機關、公立學校或公營事業者，不得申請。<br>3.若使用一站通系統申請者，須於車體回收後二週內完成車籍報廢。` 
-  "url" "https://recyclecar.moenv.gov.tw/people/OneStepQnA.aspx") 
+  "url" "https://recyclecar.moenv.gov.tw/people/OneStepQnA.aspx")
 }}
 
 {{ range $id, $data := $modalData }}
 <div id="{{ $id }}" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300">
   <div class="bg-white rounded-lg shadow-2xl w-11/12 max-w-md mx-auto p-6 transform scale-95 transition-transform duration-300 modal-content">
-    <h3 class="text-xl font-bold text-gray-900 mb-3 border-b pb-2">{{ $data.title }}</h3>
+    <div class="flex items-start justify-between gap-3 mb-3 border-b pb-2">
+      <h3 class="text-xl font-bold text-gray-900">{{ $data.title }}</h3>
+      <button type="button" onclick="closeModal('{{ $id }}')" aria-label="關閉" class="w-8 h-8 shrink-0 flex items-center justify-center border border-gray-300 rounded text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
     <p class="text-gray-600 mb-8 leading-relaxed text-sm md:text-base">
       {{ $data.desc | safeHTML }}
     </p>
-    <div class="flex justify-end gap-3 mt-4">
-      <button onclick="closeModal('{{ $id }}')" class="px-5 py-2 border border-gray-300 text-gray-700 font-medium rounded hover:bg-gray-100 transition">關閉</button>
+    <div class="flex justify-end mt-4">
       <a href="{{ $data.url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 shadow-sm transition">相關網站</a>
     </div>
   </div>
@@ -166,7 +170,7 @@
 
 <!-- 圖片放大燈箱 -->
 <div id="image-modal" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeImageModal()">
-  <button class="absolute top-4 right-4 md:top-8 md:right-8 text-white text-4xl hover:text-gray-300 font-bold">&times;</button>
+  <button class="absolute top-4 right-4 md:top-8 md:right-8 text-white text-4xl hover:text-gray-300 font-bold">×</button>
   <img id="lightbox-img" src="" class="max-w-full max-h-full p-4 md:p-12 object-contain cursor-zoom-out" alt="放大圖片">
 </div>
 

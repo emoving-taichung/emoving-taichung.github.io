@@ -1,0 +1,99 @@
+<!-- ========================================== -->
+<!-- 全站浮動式智慧客服 (自動讀取 data/chatbot.yaml) -->
+<!-- ========================================== -->
+{{ $bot := hugo.Data.chatbot }}
+{{ if $bot }}
+<div id="floating-chat-root" class="fixed bottom-5 right-5 z-[90] flex flex-col items-end">
+    
+    <!-- 彈出聊天視窗 -->
+    <div id="fc-window" class="hidden mb-3 w-[340px] sm:w-[380px] h-[500px] max-h-[75dvh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden transition-all">
+        <div class="bg-[#1155CC] text-white px-4 py-3.5 flex justify-between items-center shrink-0">
+            <div class="flex items-center gap-2 font-bold text-[15px]">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
+                <span>eMOVING 線上智慧客服</span>
+            </div>
+            <button type="button" onclick="fcToggleWindow()" class="text-white/80 hover:text-white text-xl leading-none px-1 focus:outline-none">✕</button>
+        </div>
+
+        <div id="fc-chatBox" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 bg-[#f8fafc] scroll-smooth">
+            <div class="fc-msg fc-bot">您好！歡迎詢問 ✨<br />點擊右下角「車款選單」查看最新優惠資訊！</div>
+        </div>
+
+        <!-- 視窗內右下角車款選單 -->
+        <div class="relative">
+            <div id="fc-optionsList" class="hidden absolute bottom-16 right-4 bg-white rounded-xl shadow-xl p-2 w-60 border border-[#1155CC] z-20">
+                {{ range $bot.items }}
+                <button type="button" class="w-full bg-white hover:bg-blue-50 text-gray-800 hover:text-[#1155CC] p-2.5 text-left rounded-lg text-[13px] border-b border-gray-100 last:border-b-0 transition-colors" data-id="{{ .id }}" onclick="fcHandleSelect(Number(this.dataset.id))">
+                    {{ .name }}
+                </button>
+                {{ end }}
+            </div>
+            <div class="p-3 bg-white border-t border-gray-100 flex justify-end">
+                <button type="button" onclick="fcToggleMenu()" class="bg-[#1155CC] hover:bg-blue-700 text-white text-[13px] font-bold px-4 py-2 rounded-full shadow transition-transform active:scale-95">
+                    📋 車款選單 ▲
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右下角懸浮開啟按鈕 -->
+    <button type="button" onclick="fcToggleWindow()" id="fc-launcher" class="w-14 h-14 rounded-full bg-[#1155CC] hover:bg-blue-700 text-white shadow-xl flex items-center justify-center transition-transform hover:scale-105 focus:outline-none" title="開啟智慧客服">
+        <span class="text-2xl">💬</span>
+    </button>
+</div>
+
+<style>
+    .fc-msg { max-width: 85%; padding: 11px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+    .fc-bot { background: #ffffff; align-self: flex-start; border-bottom-left-radius: 2px; color: #1C1C1C; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+    .fc-user { background: #1155CC; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .fc-msg a { color: #1155CC; font-weight: bold; text-decoration: underline; }
+    .fc-line-btn { display: block; background: #00b900; color: #ffffff !important; text-decoration: none !important; text-align: center; padding: 10px; border-radius: 8px; margin-top: 8px; font-weight: bold; }
+</style>
+
+<!-- 全站浮動客服資料 (JSON) -->
+<script id="fc-chatbot-data" type="application/json">
+{{ $bot | jsonify | safeJS }}
+</script>
+
+<script>
+    const fcChatbotConfig = JSON.parse(document.getElementById('fc-chatbot-data').textContent || '{}');
+    const FC_WEB_APP_URL = fcChatbotConfig.web_app_url || "";
+    const FC_LINE_URL = fcChatbotConfig.line_url || "";
+    const FC_CAR_DATA = {};
+
+    if (Array.isArray(fcChatbotConfig.items)) {
+        fcChatbotConfig.items.forEach(function(item) {
+            FC_CAR_DATA[item.id] = {
+                name: item.name,
+                reply: item.reply
+            };
+        });
+    }
+
+    function fcToggleWindow() {
+        document.getElementById('fc-window').classList.toggle('hidden');
+    }
+
+    function fcToggleMenu() {
+        document.getElementById('fc-optionsList').classList.toggle('hidden');
+    }
+
+    function fcHandleSelect(id) {
+        const chatBox = document.getElementById('fc-chatBox');
+        const selected = FC_CAR_DATA[id];
+        if (!selected) return;
+        document.getElementById('fc-optionsList').classList.add('hidden');
+
+        chatBox.innerHTML += '<div class="fc-msg fc-user">' + selected.name + '</div>';
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        fetch(FC_WEB_APP_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ option: selected.name }) });
+
+        setTimeout(() => {
+            const botReplyHtml = '<div class="fc-msg fc-bot">' + selected.reply + '<a href="' + FC_LINE_URL + '" target="_blank" class="fc-line-btn">💬 加入官方LINE 取得價格</a></div>';
+            chatBox.innerHTML += botReplyHtml;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 400);
+    }
+</script>
+{{ end }}

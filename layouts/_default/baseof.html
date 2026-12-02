@@ -30,7 +30,7 @@
     })(window,document,'script','dataLayer','GTM-KD5NXGRG');</script>
     <!-- End Google Tag Manager -->
 
-    <title>{{ if and .Title (not .IsHome) }}{{ .Title }} - {{ end }}{{ site.Title }}</title>
+    <title>{{ block "page_title" . }}{{ if and .Title (not .IsHome) }}{{ .Title }} - {{ end }}{{ site.Title }}{{ end }}</title>
     
 <!-- Favicon & Styles -->
 <!-- 1. 現代瀏覽器優先讀取 WebP -->
@@ -288,5 +288,8 @@
             trigger.addEventListener('click', () => menuOverlay.classList.add('hidden'));
         });
     </script>
+    {{ if ne .Section "customer-service" }}
+    {{ partial "floating-chat.html" . }}
+{{ end }}
 </body>
 </html>
