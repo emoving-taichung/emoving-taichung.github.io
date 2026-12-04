@@ -2,6 +2,9 @@ baseURL = 'https://emoving-taichung.github.io/'
 locale = "zh-TW"
 title = 'eMOVING｜台中'
 
+[markup.goldmark.renderer]
+  unsafe = true
+
 [params]
   primaryColor = "#1155CC"
   backgroundColor = "#f9fcff"

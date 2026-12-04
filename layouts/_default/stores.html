@@ -38,7 +38,7 @@
         <!-- 3. 區域選擇按鈕網格 -->
         <div id="region-container" class="w-full max-w-3xl mx-auto mb-6 hidden">
             <div class="grid grid-cols-3 md:grid-cols-5 gap-2.5 md:gap-4">
-                {{ $regions := slice "北區" "北屯區" "潭子區" "西區" "西屯區" "南區" "南屯區" "神岡區" "東區" "霧峰區" "太平區" "大雅區" "大里區" "沙鹿區" "大甲區" "彰化縣" "南投縣" }}
+                {{ $regions := slice "北區" "北屯區" "潭子區" "西區" "西屯區" "南區" "南屯區" "神岡區" "豐原區" "東區" "霧峰區" "太平區" "大雅區" "大里區" "沙鹿區" "大甲區" "彰化縣" "南投縣" }}
                 {{ range $region := $regions }}
                 <button type="button"
                         data-region="{{ $region }}"
@@ -56,8 +56,8 @@
 
         <!-- 取得所有 YAML 據點資料 -->
         {{ $allStores := slice }}
-        {{ if .Site.Data.stores }}
-            {{ range $file, $stores := .Site.Data.stores }}
+        {{ if hugo.Data.stores }}
+            {{ range $file, $stores := hugo.Data.stores }}
                 {{ if reflect.IsSlice $stores }}
                     {{ range $stores }}
                         {{ $allStores = $allStores | append . }}
@@ -65,7 +65,7 @@
                 {{ end }}
             {{ end }}
         {{ else }}
-            {{ range $file, $stores := .Site.Data }}
+            {{ range $file, $stores := hugo.Data }}
                 {{ if reflect.IsSlice $stores }}
                     {{ range $stores }}
                         {{ $allStores = $allStores | append . }}
@@ -202,7 +202,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 2. 更新與計算區域按鈕
+    // 2. 更新與計算區域按鈕（僅依 district 判斷）
     function updateRegions() {
         if (!currentType) {
             regionContainer.classList.add("hidden");
@@ -215,15 +215,14 @@ document.addEventListener("DOMContentLoaded", function () {
         storeCards.forEach(card => {
             const hasSales = card.getAttribute("data-has-sales") === "true";
             const hasRepair = card.getAttribute("data-has-repair") === "true";
-            const district = card.getAttribute("data-district") || "";
-            const address = card.getAttribute("data-address") || "";
+            const district = (card.getAttribute("data-district") || "").trim();
 
             const matchesType = (currentType === "sales" && hasSales) || (currentType === "repair" && hasRepair);
 
-            if (matchesType) {
+            if (matchesType && district) {
                 regionBtns.forEach(btn => {
                     const reg = btn.getAttribute("data-region");
-                    if (district.includes(reg) || address.includes(reg)) {
+                    if (district === reg) {
                         availableRegions.add(reg);
                     }
                 });
@@ -248,7 +247,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 3. 篩選顯示據點小卡
+    // 3. 篩選顯示據點小卡（僅依 district 判斷）
     function filterStores() {
         if (!currentType || !currentRegion) {
             storeCards.forEach(card => card.classList.add("hidden"));
@@ -262,11 +261,10 @@ document.addEventListener("DOMContentLoaded", function () {
         storeCards.forEach(card => {
             const hasSales = card.getAttribute("data-has-sales") === "true";
             const hasRepair = card.getAttribute("data-has-repair") === "true";
-            const district = card.getAttribute("data-district") || "";
-            const address = card.getAttribute("data-address") || "";
+            const district = (card.getAttribute("data-district") || "").trim();
 
             const matchesType = (currentType === "sales" && hasSales) || (currentType === "repair" && hasRepair);
-            const matchesRegion = district.includes(currentRegion) || address.includes(currentRegion);
+            const matchesRegion = district === currentRegion;
 
             if (matchesType && matchesRegion) {
                 card.classList.remove("hidden");

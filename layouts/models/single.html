@@ -489,7 +489,11 @@
                     {{ range $idx, $vid := . }}
                     {{ $vidAlt := printf "%s｜%s｜試乘影片：%s" $carTitle $carDesc $vid.title }}
                     <div data-vid="{{ $vid.id }}" data-idx="{{ $idx }}" onclick="swapVideo(this.dataset.vid, Number(this.dataset.idx))" id="thumb-btn-{{ $idx }}" class="cursor-pointer aspect-video bg-black rounded-lg overflow-hidden border-2 {{ if eq $idx 0 }}border-yellow-400 opacity-100{{ else }}border-gray-300 opacity-70{{ end }} hover:opacity-100 transition-all relative">
+                        {{ if eq $idx 0 }}
+                        <img src="https://i.ytimg.com/vi/{{ $vid.id }}/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/{{ $vid.id }}/sddefault.jpg" data-fallback-2="https://i.ytimg.com/vi/{{ $vid.id }}/hqdefault.jpg" alt="{{ $vidAlt }}" class="w-full h-full object-cover fallback-img">
+                        {{ else }}
                         <img src="https://i.ytimg.com/vi/{{ $vid.id }}/hqdefault.jpg" data-fallback="https://i.ytimg.com/vi/{{ $vid.id }}/0.jpg" alt="{{ $vidAlt }}" class="w-full h-full object-cover fallback-img">
+                        {{ end }}
                     </div>
                     {{ end }}
                 </div>
@@ -709,8 +713,10 @@ document.addEventListener("DOMContentLoaded", function() {
         img.addEventListener("error", function() {
             if (this.dataset.fallback && this.src !== this.dataset.fallback) {
                 this.src = this.dataset.fallback;
+            } else if (this.dataset.fallback2 && this.src !== this.dataset.fallback2) {
+                this.src = this.dataset.fallback2;
             }
-        }, { once: true });
+        });
     });
 
     // 車款特色圖片點擊全螢幕放大燈箱邏輯

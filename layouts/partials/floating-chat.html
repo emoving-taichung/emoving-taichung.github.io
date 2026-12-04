@@ -1,7 +1,7 @@
 <!-- ========================================== -->
 <!-- 全站浮動式智慧客服 (自動讀取 data/chatbot.yaml) -->
 <!-- ========================================== -->
-{{ $bot := site.Data.chatbot }}
+{{ $bot := hugo.Data.chatbot }}
 {{ if $bot }}
 <div id="floating-chat-root" class="fixed bottom-5 right-5 z-[90] flex flex-col items-end">
     
