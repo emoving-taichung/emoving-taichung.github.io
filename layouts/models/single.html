@@ -630,7 +630,7 @@
 {{ end }}
 
 <!-- ========================================== -->
-<!-- 6. 原廠配件區塊 (自動 PNG 轉 WebP) -->
+<!-- 6. 原廠配件區塊 (自動 PNG 轉 WebP + 支援點擊放大) -->
 <!-- ========================================== -->
 {{ with $page.Params.accessories }}
 <section id="accessories" class="anchor-section py-12 bg-white px-6 relative z-20">
@@ -648,7 +648,7 @@
             {{ end }}
             {{ $accAlt := printf "%s｜%s｜配件：%s" $carTitle $carDesc .title }}
             <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col items-center">
-                <div class="w-full aspect-square rounded-xl overflow-hidden bg-gray-50 mb-3"><img src="{{ $accImgSrc }}" alt="{{ $accAlt }}" class="w-full h-full object-cover" loading="lazy"></div>
+                <div class="w-full aspect-square rounded-xl overflow-hidden bg-gray-50 mb-3 zoomable-feat-img cursor-zoom-in" data-img-src="{{ $accImgSrc }}" title="點擊放大圖片"><img src="{{ $accImgSrc }}" alt="{{ $accAlt }}" class="w-full h-full object-cover" loading="lazy"></div>
                 <h3 class="text-lg md:text-xl font-bold text-gray-900 text-center tracking-wide mt-1">{{ .title }}</h3>
             </div>
             {{ end }}
@@ -719,7 +719,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    // 車款特色圖片點擊全螢幕放大燈箱邏輯
+    // 車款特色與配件圖片點擊全螢幕放大燈箱邏輯
     const lightbox = document.getElementById("feat-lightbox");
     const lightboxImg = document.getElementById("feat-lightbox-img");
     const zoomableImgs = document.querySelectorAll(".zoomable-feat-img");
