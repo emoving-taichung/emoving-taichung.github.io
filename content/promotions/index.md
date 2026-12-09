@@ -8,6 +8,33 @@ hero_image_mobile: "banner_mobile.webp"    # 手機裝置：直式 Banner
 
 models:
   # ==========================================
+  # 第五款車：微電 
+  # ==========================================
+  - id: "shine-bobe"
+    enable: true # 👈 設定為 true：正常顯示；設定為 false：隱藏該車款
+    name: "微型電動車"
+    subtitle: "免駕照輕巧代步｜短程通勤與菜籃族最佳夥伴"
+    cover_image: "em25-cover.webp"
+    description: "eMoving 微型電動二輪車系列專為短途代步與輕鬆騎乘設計。免考照即可騎乘，車身極致輕巧且座高親民，踩地極具安全感。搭配可抽拔充電的輕量化鋰電池，在家用 110V 插座即可輕鬆充電，是日常購物與接送的最實用代步工具。"
+    highlights:
+      - '臺中市民限定，送 <span class="highlight-num">$3,000</span> 購車金'
+      - '可分 <span class="highlight-num">24</span> 期'
+    car_page_link: "models/shine-bobe/"
+    line_link: "https://lihi1.me/8LpPy?ref=line_join"
+    store_cta_link: "charge-store/"
+    features:
+      - image_desktop: "em25-feat-1-pc.webp"
+        image_mobile: "em25-feat-1-mb.webp"
+        title: "輕巧鋰電池 可提進家中充電"
+      - image_desktop: "em25-feat-2-pc.webp"
+        image_mobile: "em25-feat-2-mb.webp"
+        title: "超寬敞置腳空間 黃金獵犬坐得下"
+      - image_desktop: "em25-feat-3-pc.webp"
+        image_mobile: "em25-feat-3-mb.webp"
+        title: "貼心簡約電量顯示 及 防暴衝裝置"
+    youtube_id: "y8b_TQ8S2Q4"
+
+# ==========================================
   # 第一款車：EZ1
   # ==========================================
 
@@ -121,30 +148,4 @@ models:
         title: "人體工學跑車級舒適座墊"
     youtube_id: "JEKf9fqM2C0"
 
-  # ==========================================
-  # 第五款車：微電 
-  # ==========================================
-  - id: "shine-bobe"
-    enable: true # 👈 設定為 true：正常顯示；設定為 false：隱藏該車款
-    name: "微型電動車"
-    subtitle: "免駕照輕巧代步｜短程通勤與菜籃族最佳夥伴"
-    cover_image: "em25-cover.webp"
-    description: "eMoving 微型電動二輪車系列專為短途代步與輕鬆騎乘設計。免考照即可騎乘，車身極致輕巧且座高親民，踩地極具安全感。搭配可抽拔充電的輕量化鋰電池，在家用 110V 插座即可輕鬆充電，是日常購物與接送的最實用代步工具。"
-    highlights:
-      - '臺中市民限定，送 <span class="highlight-num">$3,000</span> 購車金'
-      - '可分 <span class="highlight-num">24</span> 期'
-    car_page_link: "models/shine-bobe/"
-    line_link: "https://lihi1.me/8LpPy?ref=line_join"
-    store_cta_link: "charge-store/"
-    features:
-      - image_desktop: "em25-feat-1-pc.webp"
-        image_mobile: "em25-feat-1-mb.webp"
-        title: "輕巧鋰電池 可提進家中充電"
-      - image_desktop: "em25-feat-2-pc.webp"
-        image_mobile: "em25-feat-2-mb.webp"
-        title: "超寬敞置腳空間 黃金獵犬坐得下"
-      - image_desktop: "em25-feat-3-pc.webp"
-        image_mobile: "em25-feat-3-mb.webp"
-        title: "貼心簡約電量顯示 及 防暴衝裝置"
-    youtube_id: "y8b_TQ8S2Q4"
 ---

@@ -77,41 +77,103 @@
 </script>
 
 <!-- ========================================== -->
-<!-- 區塊 1：首頁主視覺 (完全滿版填滿) -->
+<!-- 區塊 1：首頁主視覺 (支援多張輪播、左右箭頭與每 3 秒自動切換) -->
 <!-- ========================================== -->
+{{ $heroBanners := slice }}
+{{ $defaultLink := "promotions/" | relURL }}
+
+{{ if .Params.banners }}
+    {{ range .Params.banners }}
+        {{ $pcUrl := "" }}
+        {{ $mbUrl := "" }}
+        {{ $linkUrl := $defaultLink }}
+        {{ $altText := $.Title }}
+
+        {{ if reflect.IsMap . }}
+            {{ with .image_pc }}
+                {{ $rawPc := strings.TrimPrefix "/" . }}
+                {{ if fileExists (printf "static/%s" $rawPc) }}
+                    {{ $pcUrl = $rawPc | relURL }}
+                {{ end }}
+            {{ end }}
+            {{ with .image_mb }}
+                {{ $rawMb := strings.TrimPrefix "/" . }}
+                {{ if fileExists (printf "static/%s" $rawMb) }}
+                    {{ $mbUrl = $rawMb | relURL }}
+                {{ end }}
+            {{ end }}
+            {{ with .link }}{{ $linkUrl = . | relURL }}{{ end }}
+            {{ with .alt }}{{ $altText = . }}{{ end }}
+        {{ else }}
+            {{ $rawImg := strings.TrimPrefix "/" (printf "%v" .) }}
+            {{ if fileExists (printf "static/%s" $rawImg) }}
+                {{ $pcUrl = $rawImg | relURL }}
+                {{ $mbUrl = $rawImg | relURL }}
+            {{ end }}
+        {{ end }}
+
+        {{ if or $pcUrl $mbUrl }}
+            {{ $heroBanners = $heroBanners | append (dict "pc" $pcUrl "mb" $mbUrl "link" $linkUrl "alt" $altText) }}
+        {{ end }}
+    {{ end }}
+{{ else }}
+    {{ range $i := seq 1 10 }}
+        {{ $pcFile := printf "images/promo_banner_pc_%d.webp" $i }}
+        {{ $mbFile := printf "images/promo_banner_mb_%d.webp" $i }}
+        {{ $pcOk := fileExists (printf "static/%s" $pcFile) }}
+        {{ $mbOk := fileExists (printf "static/%s" $mbFile) }}
+        {{ if or $pcOk $mbOk }}
+            {{ $pUrl := "" }}
+            {{ $mUrl := "" }}
+            {{ if $pcOk }}{{ $pUrl = $pcFile | relURL }}{{ end }}
+            {{ if $mbOk }}{{ $mUrl = $mbFile | relURL }}{{ end }}
+            {{ $heroBanners = $heroBanners | append (dict "pc" $pUrl "mb" $mUrl "link" $defaultLink "alt" $.Title) }}
+        {{ end }}
+    {{ end }}
+
+    {{ if eq (len $heroBanners) 0 }}
+        {{ $pcExist := fileExists "static/images/promo_banner_pc.webp" }}
+        {{ $mbExist := fileExists "static/images/promo_banner_mb.webp" }}
+        {{ $pcUrl := "" }}
+        {{ $mbUrl := "" }}
+        {{ if $pcExist }}{{ $pcUrl = "images/promo_banner_pc.webp" | relURL }}{{ end }}
+        {{ if $mbExist }}{{ $mbUrl = "images/promo_banner_mb.webp" | relURL }}{{ end }}
+        {{ if or $pcUrl $mbUrl }}
+            {{ $heroBanners = $heroBanners | append (dict "pc" $pcUrl "mb" $mbUrl "link" $defaultLink "alt" $.Title) }}
+        {{ end }}
+    {{ end }}
+{{ end }}
+
 <section id="hero" class="w-full h-[calc(100dvh-56px)] lg:h-screen relative overflow-hidden box-border scroll-mt-20 bg-gradient-to-br from-brandBlue to-brandDarkBlue text-white flex flex-col justify-center p-0 m-0">
     <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none z-0"></div>
-    
-    {{/* 檢查 static/images 實體檔案是否存在並取得網址 */}}
-    {{ $pcExist := fileExists "static/images/promo_banner_pc.webp" }}
-    {{ $mbExist := fileExists "static/images/promo_banner_mb.webp" }}
-
-    {{ $pcUrl := "" }}
-    {{ $mbUrl := "" }}
-
-    {{ if $pcExist }}
-        {{ $pcUrl = "images/promo_banner_pc.webp" | relURL }}
-    {{ end }}
-
-    {{ if $mbExist }}
-        {{ $mbUrl = "images/promo_banner_mb.webp" | relURL }}
-    {{ end }}
 
     <div class="w-full h-full relative z-10 p-0 m-0">
-        {{ if or $pcUrl $mbUrl }}
-            <!-- 廣宣圖片完全滿版填滿 (移除 padding, margin, rounded 與 max-w 限制) -->
-            <a href='{{ "promotions/" | relURL }}' class="block w-full h-full">
-                <picture class="w-full h-full block">
-                    {{ if and $pcUrl $mbUrl }}
-                        <source media="(min-width: 768px)" srcset="{{ $pcUrl }}">
-                        <img src="{{ $mbUrl }}" alt="{{ .Title }}" class="w-full h-full object-cover object-center block">
-                    {{ else if $pcUrl }}
-                        <img src="{{ $pcUrl }}" alt="{{ .Title }}" class="w-full h-full object-cover object-center block">
-                    {{ else if $mbUrl }}
-                        <img src="{{ $mbUrl }}" alt="{{ .Title }}" class="w-full h-full object-cover object-center block">
-                    {{ end }}
-                </picture>
-            </a>
+        {{ if gt (len $heroBanners) 0 }}
+            {{ range $idx, $b := $heroBanners }}
+                <div class="hero-banner-slide absolute inset-0 w-full h-full transition-opacity duration-500 {{ if eq $idx 0 }}opacity-100 z-10{{ else }}opacity-0 z-0 pointer-events-none{{ end }}" data-hero-index="{{ $idx }}">
+                    <a href="{{ $b.link }}" class="block w-full h-full">
+                        <picture class="w-full h-full block">
+                            {{ if and $b.pc $b.mb }}
+                                <source media="(min-width: 768px)" srcset="{{ $b.pc }}">
+                                <img src="{{ $b.mb }}" alt="{{ $b.alt }}" class="w-full h-full object-cover object-center block">
+                            {{ else if $b.pc }}
+                                <img src="{{ $b.pc }}" alt="{{ $b.alt }}" class="w-full h-full object-cover object-center block">
+                            {{ else if $b.mb }}
+                                <img src="{{ $b.mb }}" alt="{{ $b.alt }}" class="w-full h-full object-cover object-center block">
+                            {{ end }}
+                        </picture>
+                    </a>
+                </div>
+            {{ end }}
+
+            {{ if gt (len $heroBanners) 1 }}
+                <button type="button" id="hero-btn-prev" class="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/50 hover:bg-[#1155CC] text-white text-xl md:text-2xl flex items-center justify-center transition-colors z-20 focus:outline-none shadow-lg" aria-label="上一張主視覺">
+                    ❮
+                </button>
+                <button type="button" id="hero-btn-next" class="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/50 hover:bg-[#1155CC] text-white text-xl md:text-2xl flex items-center justify-center transition-colors z-20 focus:outline-none shadow-lg" aria-label="下一張主視覺">
+                    ❯
+                </button>
+            {{ end }}
         {{ else }}
             <!-- 若無圖片：自動回退顯示文字排版 -->
             <div class="max-w-3xl w-full p-6 md:p-16 text-left space-y-6 md:space-y-8 my-auto mx-auto">
@@ -323,5 +385,67 @@
 <section id="contact" class="scroll-mt-0">
     {{ partial "contact.html" . }}
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var heroSection = document.getElementById('hero');
+    if (!heroSection) return;
+
+    var slides = heroSection.querySelectorAll('.hero-banner-slide');
+    if (slides.length <= 1) return;
+
+    var currentIdx = 0;
+    var timer = null;
+
+    function showHeroSlide(index) {
+        slides.forEach(function(slide, idx) {
+            if (idx === index) {
+                slide.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
+                slide.classList.add('opacity-100', 'z-10');
+            } else {
+                slide.classList.remove('opacity-100', 'z-10');
+                slide.classList.add('opacity-0', 'z-0', 'pointer-events-none');
+            }
+        });
+    }
+
+    function nextHeroSlide() {
+        currentIdx = (currentIdx + 1) % slides.length;
+        showHeroSlide(currentIdx);
+    }
+
+    function prevHeroSlide() {
+        currentIdx = (currentIdx - 1 + slides.length) % slides.length;
+        showHeroSlide(currentIdx);
+    }
+
+    function resetHeroTimer() {
+        if (timer) {
+            clearInterval(timer);
+        }
+        timer = setInterval(nextHeroSlide, 3000);
+    }
+
+    showHeroSlide(currentIdx);
+    resetHeroTimer();
+
+    var btnPrev = document.getElementById('hero-btn-prev');
+    var btnNext = document.getElementById('hero-btn-next');
+
+    if (btnPrev) {
+        btnPrev.addEventListener('click', function() {
+            prevHeroSlide();
+            resetHeroTimer();
+        });
+    }
+
+    if (btnNext) {
+        btnNext.addEventListener('click', function() {
+            nextHeroSlide();
+            resetHeroTimer();
+        });
+    }
+});
+</script>
 
 {{ end }}
