@@ -5,46 +5,113 @@
 
     <div>
         <!-- ========================================== -->
-        <!-- 1. 廣宣圖 Banner (全面滿版設計：移除圓角與內距，完美貼齊選單與視窗) -->
+        <!-- 1. 廣宣圖 Banner (支援多張輪播、左右箭頭與每 3 秒自動切換) -->
         <!-- ========================================== -->
-        <section class="w-full h-[calc(100dvh-108px)] md:h-[calc(100dvh-116px)] bg-[#F9FCFF] flex flex-col justify-center items-center relative shrink-0 p-0 overflow-hidden">
-            <div class="w-full h-full flex justify-center items-center my-auto">
-                <!-- 讀取 static/images 下的橫幅圖片 -->
+        {{ $bannerSlides := slice }}
+
+        {{ if .Params.banners }}
+            {{ range $idx, $b := .Params.banners }}
+                {{ $pcPath := "" }}
+                {{ $mbPath := "" }}
+                {{ $linkUrl := "" }}
+                {{ $altText := $.Title }}
+
+                {{ if reflect.IsMap $b }}
+                    {{ with $b.image_pc }}
+                        {{ $rawPc := strings.TrimPrefix "/" . }}
+                        {{ if fileExists (printf "static/%s" $rawPc) }}
+                            {{ $pcPath = $rawPc | relURL }}
+                        {{ end }}
+                    {{ end }}
+                    {{ with $b.image_mb }}
+                        {{ $rawMb := strings.TrimPrefix "/" . }}
+                        {{ if fileExists (printf "static/%s" $rawMb) }}
+                            {{ $mbPath = $rawMb | relURL }}
+                        {{ end }}
+                    {{ end }}
+                    {{ with $b.link }}{{ $linkUrl = . }}{{ end }}
+                    {{ with $b.alt }}{{ $altText = . }}{{ end }}
+                {{ else }}
+                    {{ $rawImg := strings.TrimPrefix "/" (printf "%v" $b) }}
+                    {{ if fileExists (printf "static/%s" $rawImg) }}
+                        {{ $pcPath = $rawImg | relURL }}
+                        {{ $mbPath = $rawImg | relURL }}
+                    {{ end }}
+                {{ end }}
+
+                {{ if or $pcPath $mbPath }}
+                    {{ $bannerSlides = $bannerSlides | append (dict "pc" $pcPath "mb" $mbPath "link" $linkUrl "alt" $altText) }}
+                {{ end }}
+            {{ end }}
+        {{ else }}
+            {{ range $i := seq 1 10 }}
+                {{ $pcFile := printf "images/promo_banner_pc_%d.webp" $i }}
+                {{ $mbFile := printf "images/promo_banner_mb_%d.webp" $i }}
+                {{ $pcOk := fileExists (printf "static/%s" $pcFile) }}
+                {{ $mbOk := fileExists (printf "static/%s" $mbFile) }}
+                {{ if or $pcOk $mbOk }}
+                    {{ $pUrl := "" }}
+                    {{ $mUrl := "" }}
+                    {{ if $pcOk }}{{ $pUrl = $pcFile | relURL }}{{ end }}
+                    {{ if $mbOk }}{{ $mUrl = $mbFile | relURL }}{{ end }}
+                    {{ $bannerSlides = $bannerSlides | append (dict "pc" $pUrl "mb" $mUrl "link" "" "alt" $.Title) }}
+                {{ end }}
+            {{ end }}
+
+            {{ if eq (len $bannerSlides) 0 }}
                 {{ $pcExist := fileExists "static/images/promo_banner_pc.webp" }}
                 {{ $mbExist := fileExists "static/images/promo_banner_mb.webp" }}
-
                 {{ $imgDesktop := "" }}
                 {{ $imgMobile := "" }}
-
-                {{ if $pcExist }}
-                    {{ $imgDesktop = "images/promo_banner_pc.webp" | relURL }}
-                {{ end }}
-
-                {{ if $mbExist }}
-                    {{ $imgMobile = "images/promo_banner_mb.webp" | relURL }}
-                {{ end }}
-                
+                {{ if $pcExist }}{{ $imgDesktop = "images/promo_banner_pc.webp" | relURL }}{{ end }}
+                {{ if $mbExist }}{{ $imgMobile = "images/promo_banner_mb.webp" | relURL }}{{ end }}
                 {{ if or $imgMobile $imgDesktop }}
-                    <picture class="w-full h-full flex items-center justify-center text-center">
-                        <!-- 電腦版 (>= 768px)：顯示橫圖 -->
-                        {{ if $imgDesktop }}
-                            <source media="(min-width: 768px)" srcset="{{ $imgDesktop }}">
-                        {{ end }}
-                        
-                        <!-- 手機版 (預設)：顯示直圖 -->
-                        {{ if $imgMobile }}
-                            <img src="{{ $imgMobile }}" alt="{{ $.Title }}" class="w-full h-full object-cover mx-auto block">
-                        {{ else if $imgDesktop }}
-                            <img src="{{ $imgDesktop }}" alt="{{ $.Title }}" class="w-full h-full object-cover mx-auto block">
-                        {{ end }}
-                    </picture>
-                {{ else }}
+                    {{ $bannerSlides = $bannerSlides | append (dict "pc" $imgDesktop "mb" $imgMobile "link" "" "alt" $.Title) }}
+                {{ end }}
+            {{ end }}
+        {{ end }}
+
+        <section id="promo-banner-carousel" class="w-full h-[calc(100dvh-108px)] md:h-[calc(100dvh-116px)] bg-[#F9FCFF] flex flex-col justify-center items-center relative shrink-0 p-0 overflow-hidden">
+            {{ if gt (len $bannerSlides) 0 }}
+                <div class="w-full h-full relative">
+                    {{ range $idx, $slide := $bannerSlides }}
+                        <div class="banner-slide-item absolute inset-0 w-full h-full flex justify-center items-center transition-opacity duration-500 {{ if eq $idx 0 }}opacity-100 z-10{{ else }}opacity-0 z-0 pointer-events-none{{ end }}" data-banner-index="{{ $idx }}">
+                            {{ if $slide.link }}
+                                <a href="{{ $slide.link | relURL }}" class="w-full h-full block">
+                            {{ end }}
+                            <picture class="w-full h-full flex items-center justify-center text-center">
+                                {{ if $slide.pc }}
+                                    <source media="(min-width: 768px)" srcset="{{ $slide.pc }}">
+                                {{ end }}
+                                {{ if $slide.mb }}
+                                    <img src="{{ $slide.mb }}" alt="{{ $slide.alt }}" class="w-full h-full object-cover mx-auto block">
+                                {{ else if $slide.pc }}
+                                    <img src="{{ $slide.pc }}" alt="{{ $slide.alt }}" class="w-full h-full object-cover mx-auto block">
+                                {{ end }}
+                            </picture>
+                            {{ if $slide.link }}
+                                </a>
+                            {{ end }}
+                        </div>
+                    {{ end }}
+
+                    {{ if gt (len $bannerSlides) 1 }}
+                        <button type="button" class="banner-btn-prev absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/50 hover:bg-[#1155CC] text-white text-xl md:text-2xl flex items-center justify-center transition-colors z-20 focus:outline-none shadow-lg" aria-label="上一張橫幅">
+                            ❮
+                        </button>
+                        <button type="button" class="banner-btn-next absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/50 hover:bg-[#1155CC] text-white text-xl md:text-2xl flex items-center justify-center transition-colors z-20 focus:outline-none shadow-lg" aria-label="下一張橫幅">
+                            ❯
+                        </button>
+                    {{ end }}
+                </div>
+            {{ else }}
+                <div class="w-full h-full flex justify-center items-center my-auto">
                     <div class="w-full py-24 flex flex-col justify-center items-center text-white text-center">
                         <span class="text-xs bg-white/20 px-3 py-1 rounded-full mb-3 uppercase tracking-widest">eMOVING 主打專案</span>
                         <h1 class="text-3xl md:text-5xl font-black tracking-wider">{{ .Title }}</h1>
                     </div>
-                {{ end }}
-            </div>
+                </div>
+            {{ end }}
         </section>
 
         <!-- ========================================== -->
@@ -321,6 +388,64 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        var bannerSection = document.getElementById('promo-banner-carousel');
+        if (bannerSection) {
+            var bannerSlides = bannerSection.querySelectorAll('.banner-slide-item');
+            if (bannerSlides.length > 1) {
+                var bannerIndex = 0;
+                var bannerTimer = null;
+
+                function showBannerSlide(index) {
+                    bannerSlides.forEach(function(slide, idx) {
+                        if (idx === index) {
+                            slide.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
+                            slide.classList.add('opacity-100', 'z-10');
+                        } else {
+                            slide.classList.remove('opacity-100', 'z-10');
+                            slide.classList.add('opacity-0', 'z-0', 'pointer-events-none');
+                        }
+                    });
+                }
+
+                function nextBannerSlide() {
+                    bannerIndex = (bannerIndex + 1) % bannerSlides.length;
+                    showBannerSlide(bannerIndex);
+                }
+
+                function prevBannerSlide() {
+                    bannerIndex = (bannerIndex - 1 + bannerSlides.length) % bannerSlides.length;
+                    showBannerSlide(bannerIndex);
+                }
+
+                function resetBannerTimer() {
+                    if (bannerTimer) {
+                        clearInterval(bannerTimer);
+                    }
+                    bannerTimer = setInterval(nextBannerSlide, 3000);
+                }
+
+                showBannerSlide(bannerIndex);
+                resetBannerTimer();
+
+                var bannerPrev = bannerSection.querySelector('.banner-btn-prev');
+                var bannerNext = bannerSection.querySelector('.banner-btn-next');
+
+                if (bannerPrev) {
+                    bannerPrev.addEventListener('click', function() {
+                        prevBannerSlide();
+                        resetBannerTimer();
+                    });
+                }
+
+                if (bannerNext) {
+                    bannerNext.addEventListener('click', function() {
+                        nextBannerSlide();
+                        resetBannerTimer();
+                    });
+                }
+            }
+        }
+
         var promoNav = document.getElementById('promo-nav');
         if (promoNav) {
             window.addEventListener('scroll', function() {
@@ -391,3 +516,4 @@
 </script>
 
 {{ end }}
+
