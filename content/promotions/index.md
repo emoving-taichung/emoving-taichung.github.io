@@ -23,7 +23,7 @@ models:
       - '比微型電動車 <span class="highlight-num">更便宜！</span> '
       - '可享 <span class="highlight-num">24</span> 期分期'
     car_page_link: "models/ez1/"
-    line_link: "https://lihi1.me/8LpPy?ref=line_join"
+    line_link: "https://lin.ee/xbI7lLD?ref=line_join"
     store_cta_link: "pbgn-store/"  # 👈 新增：EZ1 專屬據點網址
     features:
       - image_desktop: "ez1-feat-1-pc.webp"
@@ -53,7 +53,7 @@ models:
       - '分期購車享 <span class="highlight-num">24</span> 期 <span class="highlight-num">0</span> 利率'
     car_page_link: "models/ezr/"
     store_cta_link: "pbgn-store/"
-    line_link: "https://lihi1.me/8LpPy?ref=line_join"
+    line_link: "?ref=line_join"
     features:
       - image_desktop: "ezr-feat-1-pc.webp"
         image_mobile: "ezr-feat-1-mb.webp"
@@ -80,7 +80,7 @@ models:
       - '分期購車享 <span class="highlight-num">24</span> 期 <span class="highlight-num">0</span> 利率'
     car_page_link: "models/fun/"
     store_cta_link: "pbgn-store/"
-    line_link: "https://lihi1.me/8LpPy?ref=line_join"
+    line_link: "https://lin.ee/xbI7lLD?ref=line_join"
     features:
       - image_desktop: "fun-feat-1-pc.webp"
         image_mobile: "fun-feat-1-mb.webp"
@@ -107,7 +107,7 @@ models:
       - '首年原廠月租資費優惠 <span class="highlight-num">$169/月</span> 起'
       - '分期購車享 <span class="highlight-num">24</span> 期 <span class="highlight-num">0</span> 利率'
     car_page_link: "models/kg/"
-    line_link: "https://lihi1.me/8LpPy?ref=line_join"
+    line_link: "https://lin.ee/xbI7lLD?ref=line_join"
     store_cta_link: "charge-store/"
     features:
       - image_desktop: "kg-feat-1-pc.webp"
@@ -134,7 +134,7 @@ models:
       - '臺中市民限定，送 <span class="highlight-num">$3,000</span> 購車金'
       - '可分 <span class="highlight-num">24</span> 期'
     car_page_link: "models/shine-bobe/"
-    line_link: "https://lihi1.me/8LpPy?ref=line_join"
+    line_link: "https://lin.ee/xbI7lLD?ref=line_join"
     store_cta_link: "charge-store/"
     features:
       - image_desktop: "em25-feat-1-pc.webp"
