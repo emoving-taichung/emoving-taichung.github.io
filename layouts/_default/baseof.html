@@ -288,8 +288,14 @@
             trigger.addEventListener('click', () => menuOverlay.classList.add('hidden'));
         });
     </script>
-    {{ if ne .Section "customer-service" }}
+    {{ $isCustomerService := or (eq .Section "customer-service") (eq .Type "customer-service") (eq .Layout "customer-service") (in .RelPermalink "/customer-service/") }}
+    {{ with .File }}
+        {{ if eq .ContentBaseName "customer-service" }}
+            {{ $isCustomerService = true }}
+        {{ end }}
+    {{ end }}
+    {{ if not $isCustomerService }}
     {{ partial "floating-chat.html" . }}
-{{ end }}
+    {{ end }}
 </body>
 </html>
