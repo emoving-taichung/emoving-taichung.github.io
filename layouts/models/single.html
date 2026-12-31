@@ -134,25 +134,93 @@
     transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
     will-change: transform, opacity;
   }
+  /* 這裡是控制影片區塊寬度（目標為裝置寬度 80%，並依可視高度自動保護避免電腦橫向螢幕裁切下方縮圖） */
   #reviews-video-card {
-    width: 100%;
-    max-width: min(780px, 82vh);
+    width: 80vw;
+    max-width: min(80vw, calc((100dvh - var(--header-h, 0px) - var(--nav-h, 50px) - 64px) * 1.333));
+  }
+  @supports not (height: 100dvh) {
+    #reviews-video-card {
+      max-width: min(80vw, calc((100vh - var(--header-h, 0px) - var(--nav-h, 50px) - 64px) * 1.333));
+    }
   }
 
-  /* 這裡是控制媒體報導文章區塊的寬度（手機版 80%，桌面版為 60%） */
+  /* 這裡是控制 Instagram 區塊固定高度為裝置可視高度 90%，避免左右箭頭因貼文高度跳動 */
+  #ig-section-wrap {
+    scroll-margin-top: calc(var(--header-h, 0px) + var(--nav-h, 50px) + 12px);
+  }
+  .ig-carousel-stage {
+    height: 90dvh;
+    min-height: 460px;
+    max-height: 90dvh;
+  }
+  @supports not (height: 100dvh) {
+    .ig-carousel-stage {
+      height: 90vh;
+      max-height: 90vh;
+    }
+  }
+  /* 這裡是控制 Instagram 滑動項目（移除內部捲軸，貼文改為完整等比縮放並置中呈現） */
+  .ig-embed-scaler {
+    margin: auto;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .ig-embed-inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+  }
+  .ig-embed-inner > .instagram-media {
+    margin: 0 !important;
+  }
+
+  /* 這裡是控制媒體報導文章區塊的寬度（手機版 70%，電腦版 55%） */
   .media-report-list {
-    width: 80%;
+    width: 70%;
     margin-left: auto;
     margin-right: auto;
   }
   @media (min-width: 768px) {
     .media-report-list {
-      width: 60%;
+      width: 55%;
     }
   }
+  /* 這裡是控制媒體報導文章圖片的寬度與比例（靠左佔 57%、比例 4:3） */
   .media-report-img-wrap {
-    aspect-ratio: 16 / 10;
+    width: 57%;
+    aspect-ratio: 4 / 3;
     max-height: 75vh;
+  }
+  /* 這裡是控制媒體報導平台名稱與作者的右側定位（固定從 50% 開始確保色塊微幅蓋住圖片右緣，且兩者右側齊平） */
+  .media-report-title-wrap {
+    --rpt-title-pad-x: clamp(6px, 0.9vw, 14px);
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    max-width: 50%;
+    width: fit-content;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .media-report-title {
+    background-color: #F9FCFF;
+    font-size: clamp(0.75rem, 3.3vw, 3.25rem);
+    line-height: 1.08;
+    padding: 0.18em var(--rpt-title-pad-x) 0.16em var(--rpt-title-pad-x);
+    max-width: 100%;
+    text-align: right;
+  }
+  .media-report-author {
+    background-color: #F9FCFF;
+    font-size: clamp(0.625rem, 1.6vw, 0.9375rem);
+    line-height: 1.3;
+    padding: 0.08em var(--rpt-title-pad-x) 0.08em var(--rpt-title-pad-x);
+    max-width: 100%;
+    text-align: right;
   }
 
   /* 這裡是控制規格表手機版標籤切換樣式（僅在有兩個車款時使用） */
@@ -194,6 +262,8 @@
     background-size: cover;
     background-repeat: no-repeat;
     background-image: var(--bg-mb);
+    transform: scale3d(1, 1, 1);
+    transform-origin: center center;
     will-change: transform;
     z-index: -1;
     pointer-events: none;
@@ -565,41 +635,49 @@
         </div>
     </div>
 
-    <div class="space-y-12 md:space-y-16 pt-12 md:pt-16">
+    <div class="pt-12 md:pt-16">
         {{ with $page.Params.ig_posts }}
         {{ $igCount := len . }}
-        <div class="max-w-5xl mx-auto px-2 sm:px-6">
-            <div class="relative max-w-[680px] mx-auto">
+        <!-- 這裡是控制 Instagram 區塊（高度固定為裝置可視高度 90dvh，讓左右箭頭位置固定不因貼文高度跳動，並自動縮放避免裁切） -->
+        <div id="ig-section-wrap" class="w-full max-w-5xl mx-auto px-1 sm:px-6">
+            <div class="ig-carousel-stage relative max-w-[680px] mx-auto px-8 sm:px-12 md:px-14">
                 {{ if gt $igCount 1 }}
-                <!-- 這裡是控制 Instagram 左側切換箭頭（移除圓底、邊框與陰影，箭頭顏色改為 #2A6ADB） -->
-                <button type="button" id="ig-prev-btn" aria-label="上一則貼文" class="absolute left-1 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-transparent text-[#2A6ADB] flex items-center justify-center text-2xl md:text-3xl transition-all hover:scale-110 hover:opacity-80 focus:outline-none cursor-pointer">❮</button>
+                <!-- 這裡是控制 Instagram 左側切換箭頭（固定置中於 90dvh 容器，移除圓底、邊框與陰影，箭頭顏色改為 #2A6ADB） -->
+                <button type="button" id="ig-prev-btn" aria-label="上一則貼文" class="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-8 h-10 sm:w-10 sm:h-12 md:w-12 md:h-12 bg-transparent text-[#2A6ADB] flex items-center justify-center text-2xl md:text-3xl transition-all hover:scale-110 hover:opacity-80 focus:outline-none cursor-pointer">❮</button>
                 {{ end }}
 
-                <div class="overflow-hidden w-full max-w-[540px] mx-auto py-2 px-1">
-                    <div id="ig-slides-track" class="relative w-full">
-                        {{ range $igIdx, $igItem := . }}
-                        <div class="ig-slide-item w-full flex justify-center transition-opacity duration-500 {{ if eq $igIdx 0 }}relative opacity-100 z-10 pointer-events-auto{{ else }}absolute inset-x-0 top-0 opacity-0 z-0 pointer-events-none invisible{{ end }}" data-ig-idx="{{ $igIdx }}">
-                            <blockquote class="instagram-media" data-instgrm-permalink="{{ $igItem.url }}" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 1px auto; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
-                        </div>
-                        {{ end }}
-                    </div>
-                </div>
-
-                {{ if gt $igCount 1 }}
-                <!-- 這裡是控制 Instagram 右側切換箭頭（移除圓底、邊框與陰影，箭頭顏色改為 #2A6ADB） -->
-                <button type="button" id="ig-next-btn" aria-label="下一則貼文" class="absolute right-1 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-transparent text-[#2A6ADB] flex items-center justify-center text-2xl md:text-3xl transition-all hover:scale-110 hover:opacity-80 focus:outline-none cursor-pointer">❯</button>
-                <div id="ig-dots" class="flex justify-center items-center gap-2 mt-4">
+                <div id="ig-slides-track" class="relative w-full h-full max-w-[540px] mx-auto">
                     {{ range $igIdx, $igItem := . }}
-                    <button type="button" class="ig-dot-btn h-2.5 rounded-full transition-all {{ if eq $igIdx 0 }}w-6 bg-blue-700{{ else }}w-2.5 bg-gray-300 hover:bg-gray-400{{ end }}" data-ig-dot="{{ $igIdx }}" aria-label="切換至第 {{ add $igIdx 1 }} 則貼文"></button>
+                    <div class="ig-slide-item absolute inset-0 w-full h-full flex justify-center items-center overflow-hidden no-scrollbar transition-opacity duration-500 {{ if eq $igIdx 0 }}opacity-100 z-10 pointer-events-auto{{ else }}opacity-0 z-0 pointer-events-none invisible{{ end }}" data-ig-idx="{{ $igIdx }}">
+                        <div class="ig-embed-scaler">
+                            <div class="ig-embed-inner">
+                                <blockquote class="instagram-media" data-instgrm-permalink="{{ $igItem.url }}" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 0 auto; max-width:540px; min-width:326px; padding:0; width:100%;"></blockquote>
+                            </div>
+                        </div>
+                    </div>
                     {{ end }}
                 </div>
+
+                {{ if gt $igCount 1 }}
+                <!-- 這裡是控制 Instagram 右側切換箭頭（固定置中於 90dvh 容器，移除圓底、邊框與陰影，箭頭顏色改為 #2A6ADB） -->
+                <button type="button" id="ig-next-btn" aria-label="下一則貼文" class="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-8 h-10 sm:w-10 sm:h-12 md:w-12 md:h-12 bg-transparent text-[#2A6ADB] flex items-center justify-center text-2xl md:text-3xl transition-all hover:scale-110 hover:opacity-80 focus:outline-none cursor-pointer">❯</button>
                 {{ end }}
             </div>
+
+            {{ if gt $igCount 1 }}
+            <!-- 這裡是控制 Instagram 分頁圓點（獨立置於固定高度容器下方，不影響左右箭頭的垂直置中基準） -->
+            <div id="ig-dots" class="flex justify-center items-center gap-2 mt-4">
+                {{ range $igIdx, $igItem := . }}
+                <button type="button" class="ig-dot-btn h-2.5 rounded-full transition-all {{ if eq $igIdx 0 }}w-6 bg-blue-700{{ else }}w-2.5 bg-gray-300 hover:bg-gray-400{{ end }}" data-ig-dot="{{ $igIdx }}" aria-label="切換至第 {{ add $igIdx 1 }} 則貼文"></button>
+                {{ end }}
+            </div>
+            {{ end }}
         </div>
         {{ end }}
 
         {{ with $page.Params.reports }}
-        <div class="media-report-list space-y-8 md:space-y-12">
+        <!-- 這裡是控制媒體報導文章區塊與 Instagram 區塊的垂直距離（mt-24 sm:mt-28 md:mt-36）及文章間距 -->
+        <div class="media-report-list {{ if $page.Params.ig_posts }}mt-24 sm:mt-28 md:mt-36{{ end }} space-y-10 md:space-y-12">
             {{ range . }}
             {{ $rptImgSrc := "" }}
             {{ $res := $page.Resources.GetMatch (printf "*%s*" .image) }}
@@ -611,25 +689,23 @@
             {{ end }}
             {{ $reportAlt := printf "%s｜%s｜媒體報導：%s" $carTitle $carDesc .source }}
             {{ with .author }}{{ $reportAlt = printf "%s (%s)" $reportAlt . }}{{ end }}
-            <!-- 這裡是控制媒體報導文章區塊（已移除手機版與桌面版白色方塊底、圓角與邊框陰影，背景改為 #F9FCFF） -->
+            <!-- 這裡是控制媒體報導文章區塊（左圖 57% 搭配 4:3 比例、右側重疊標題色塊與靠右對齊作者） -->
             <article class="w-full bg-[#F9FCFF] text-gray-900 py-2 sm:py-4">
                 <div class="relative w-full">
-                    <!-- 這裡是控制文章平台與作者區塊的背景色與定位（背景改為 #F9FCFF，absolute top-0 left-0 與圖片頂部對齊） -->
-                    <div class="absolute top-0 left-0 z-10 inline-block bg-[#F9FCFF] pr-4 pb-2 sm:pr-6 sm:pb-3 rounded-br-2xl sm:rounded-br-3xl max-w-[85%]">
-                        <!-- 這裡是控制文章平台名稱的文字大小（手機版維持 text-2xl，電腦版放大為 md:text-5xl lg:text-6xl；leading-none 貼齊圖片頂部） -->
-                        <h4 class="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-gray-900 leading-none tracking-tight">{{ .source }}</h4>
-                        <!-- 這裡是控制文章作者的文字大小（手機版已加大為 text-sm） -->
-                        {{ with .author }}<p class="text-sm text-gray-400 text-right mt-1">- by {{ . }}</p>{{ end }}
+                    <!-- 這裡是控制左側圖片容器（靠左對齊） -->
+                    <div class="media-report-img-wrap overflow-hidden bg-gray-100">
+                        <img src="{{ $rptImgSrc }}" alt="{{ $reportAlt }}" class="w-full h-full object-cover object-center" loading="lazy">
                     </div>
-                    <div class="pl-3 sm:pl-5">
-                        <div class="media-report-img-wrap w-full overflow-hidden bg-gray-100">
-                            <img src="{{ $rptImgSrc }}" alt="{{ $reportAlt }}" class="w-full h-full object-cover object-center" loading="lazy">
-                        </div>
+                    <!-- 這裡是控制文章平台名稱與作者區塊（兩者皆靠右對齊，底部帶 #F9FCFF 色塊並微幅蓋住圖片右緣） -->
+                    <div class="media-report-title-wrap">
+                        <h4 class="media-report-title font-black text-gray-900 tracking-tight">{{ .source }}</h4>
+                        {{ with .author }}<p class="media-report-author text-gray-400 mt-1.5 sm:mt-2 md:mt-2.5">- by {{ . }}</p>{{ end }}
                     </div>
                 </div>
-                <div class="pl-3 sm:pl-5">
-                    <p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed text-left">{{ .summary }}</p>
-                    {{ with .link }}<div class="mt-3 sm:mt-4 text-right"><a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-bold underline hover:text-blue-800 text-sm sm:text-base inline-flex items-center gap-1">閱讀完整報導 →</a></div>{{ end }}
+                <!-- 這裡是控制摘要文字與完整報導連結（摘要左側較圖片微幅內縮，右側與標題切齊） -->
+                <div class="pl-3 sm:pl-4">
+                    <p class="mt-3 sm:mt-4 md:mt-5 text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed text-left">{{ .summary }}</p>
+                    {{ with .link }}<div class="mt-5 sm:mt-6 text-right"><a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-bold underline hover:text-blue-800 text-sm sm:text-base inline-flex items-center gap-1">閱讀完整報導 →</a></div>{{ end }}
                 </div>
             </article>
             {{ end }}
@@ -639,7 +715,7 @@
 </section>
 
 <!-- ========================================== -->
-<!-- 4.5 固定背景視差圖片區塊 -->
+<!-- 4.5 固定背景視差圖片區塊（隨向下捲動平滑放大） -->
 <!-- ========================================== -->
 {{ $fixedPcSrc := "" }}
 {{ $fixedMbSrc := "" }}
@@ -1436,23 +1512,84 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     };
 
-    // IG 嵌入貼文單一置中切換輪播
+    // IG 嵌入貼文單一置中切換輪播（固定 90dvh 容器、自動縮放完整呈現、左右箭頭不跳動）
+    const igTrack = document.getElementById("ig-slides-track");
     const igSlides = document.querySelectorAll(".ig-slide-item");
     const igDots = document.querySelectorAll(".ig-dot-btn");
     const igPrevBtn = document.getElementById("ig-prev-btn");
     const igNextBtn = document.getElementById("ig-next-btn");
     let igIdx = 0;
+    let igFitRaf = null;
+
+    function fitIgEmbed(slide) {
+        if (!slide) return;
+        const scaler = slide.querySelector(".ig-embed-scaler");
+        const inner = slide.querySelector(".ig-embed-inner");
+        if (!scaler || !inner) return;
+        const embedEl = inner.querySelector("iframe.instagram-media, blockquote.instagram-media");
+        if (!embedEl) return;
+
+        const availW = slide.clientWidth - 4;
+        const availH = slide.clientHeight - 8;
+        if (availW <= 0 || availH <= 0) return;
+
+        const targetW = Math.max(326, Math.min(540, availW));
+        const prevW = parseFloat(scaler.dataset.igTargetW) || 0;
+        const prevNatH = parseFloat(scaler.dataset.igNatH) || 0;
+        const prevScale = parseFloat(scaler.dataset.igScale) || 0;
+
+        if (Math.abs(prevW - targetW) > 1) {
+            inner.style.width = targetW + "px";
+            inner.style.height = "auto";
+        }
+
+        const natW = Math.max(targetW, embedEl.offsetWidth || targetW);
+        const natH = embedEl.offsetHeight || parseFloat(embedEl.getAttribute("height")) || 0;
+        if (natH <= 0) return;
+
+        const scaleW = Math.min(1, availW / natW);
+        const scaleH = Math.min(1, availH / natH);
+        // 完整縮放進 90dvh 容器內，不出現垂直捲軸也不裁切貼文
+        const scale = Math.max(0.4, Math.min(1, scaleW, scaleH));
+
+        if (Math.abs(prevW - targetW) <= 1 && Math.abs(prevNatH - natH) <= 1 && Math.abs(prevScale - scale) < 0.002) {
+            return;
+        }
+
+        scaler.dataset.igTargetW = String(targetW);
+        scaler.dataset.igNatH = String(natH);
+        scaler.dataset.igScale = String(scale);
+
+        inner.style.width = natW + "px";
+        inner.style.height = "auto";
+        inner.style.transformOrigin = "top left";
+        inner.style.transform = scale < 0.999 ? "scale(" + scale.toFixed(4) + ")" : "none";
+        scaler.style.width = Math.ceil(natW * scale) + "px";
+        scaler.style.height = Math.ceil(natH * scale) + "px";
+    }
+
+    function fitAllIgEmbeds() {
+        igSlides.forEach(fitIgEmbed);
+    }
+
+    function scheduleFitIgEmbeds() {
+        if (igFitRaf) cancelAnimationFrame(igFitRaf);
+        igFitRaf = requestAnimationFrame(() => {
+            igFitRaf = null;
+            fitAllIgEmbeds();
+        });
+    }
 
     function setIgSlide(nextIdx) {
         if (igSlides.length <= 1) return;
         igIdx = (nextIdx + igSlides.length) % igSlides.length;
         igSlides.forEach((slide, i) => {
             if (i === igIdx) {
-                slide.classList.remove("absolute", "inset-x-0", "top-0", "opacity-0", "z-0", "pointer-events-none", "invisible");
-                slide.classList.add("relative", "opacity-100", "z-10", "pointer-events-auto");
+                slide.classList.remove("opacity-0", "z-0", "pointer-events-none", "invisible");
+                slide.classList.add("opacity-100", "z-10", "pointer-events-auto");
             } else {
-                slide.classList.remove("relative", "opacity-100", "z-10", "pointer-events-auto");
-                slide.classList.add("absolute", "inset-x-0", "top-0", "opacity-0", "z-0", "pointer-events-none", "invisible");
+                slide.classList.remove("opacity-100", "z-10", "pointer-events-auto");
+                slide.classList.add("opacity-0", "z-0", "pointer-events-none", "invisible");
             }
         });
         igDots.forEach((dot, i) => {
@@ -1465,6 +1602,8 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
         if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+        scheduleFitIgEmbeds();
+        setTimeout(scheduleFitIgEmbeds, 250);
     }
 
     if (igPrevBtn) igPrevBtn.addEventListener("click", () => setIgSlide(igIdx - 1));
@@ -1476,7 +1615,73 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    if (window.instgrm) window.instgrm.Embeds.process();
+    if (igTrack && typeof MutationObserver !== "undefined") {
+        const igObserver = new MutationObserver((mutations) => {
+            const shouldFit = mutations.some((m) => {
+                const t = m.target;
+                if (!t || !t.classList) return true;
+                return !t.classList.contains("ig-embed-scaler") && !t.classList.contains("ig-embed-inner");
+            });
+            if (shouldFit) scheduleFitIgEmbeds();
+        });
+        igObserver.observe(igTrack, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["style", "height", "width"]
+        });
+    }
+    if (igTrack && typeof ResizeObserver !== "undefined") {
+        const igResizeObserver = new ResizeObserver(() => scheduleFitIgEmbeds());
+        igResizeObserver.observe(igTrack);
+    }
+
+    if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+    scheduleFitIgEmbeds();
+    window.addEventListener("resize", scheduleFitIgEmbeds);
+    window.addEventListener("load", () => {
+        if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+        scheduleFitIgEmbeds();
+    });
+    setTimeout(scheduleFitIgEmbeds, 400);
+    setTimeout(scheduleFitIgEmbeds, 1200);
+    setTimeout(scheduleFitIgEmbeds, 2500);
+
+    /* =========================================
+       4.5 固定背景視差圖片隨向下捲動放大邏輯
+       ========================================= */
+    const fixedParallaxWrappers = document.querySelectorAll(".ios-fixed-parallax-wrapper");
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (fixedParallaxWrappers.length > 0 && !prefersReducedMotion) {
+        let parallaxZoomRaf = null;
+        // 這裡是控制視差圖片的最大放大增量（0.28 代表隨下滑從 1.00 倍平滑放大至 1.28 倍）
+        const maxZoomDelta = 0.28;
+
+        function updateFixedParallaxZoom() {
+            parallaxZoomRaf = null;
+            const vh = window.innerHeight || document.documentElement.clientHeight || 1;
+            fixedParallaxWrappers.forEach(wrapper => {
+                const bg = wrapper.querySelector(".ios-fixed-parallax-bg");
+                if (!bg) return;
+                const rect = wrapper.getBoundingClientRect();
+                const totalTravel = vh + rect.height;
+                if (totalTravel <= 0) return;
+                const progress = Math.max(0, Math.min(1, (vh - rect.top) / totalTravel));
+                const scale = 1 + progress * maxZoomDelta;
+                bg.style.transform = "scale3d(" + scale.toFixed(4) + ", " + scale.toFixed(4) + ", 1)";
+            });
+        }
+
+        function scheduleFixedParallaxZoom() {
+            if (parallaxZoomRaf !== null) return;
+            parallaxZoomRaf = requestAnimationFrame(updateFixedParallaxZoom);
+        }
+
+        updateFixedParallaxZoom();
+        window.addEventListener("scroll", scheduleFixedParallaxZoom, { passive: true });
+        window.addEventListener("resize", scheduleFixedParallaxZoom, { passive: true });
+        window.addEventListener("load", scheduleFixedParallaxZoom);
+    }
 
     /* =========================================
        5. 這裡是控制雙車款規格表手機版標籤切換邏輯
